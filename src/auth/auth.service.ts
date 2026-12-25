@@ -3,12 +3,13 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { createHmac, scrypt as scryptCallback, timingSafeEqual } from 'node:crypto';
+import { createHmac, scrypt as scryptCallback, scryptSync, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { Model } from 'mongoose';
 import { User, UserDocument } from '../schemas/User/user.js';
 
 const scrypt = promisify(scryptCallback);
+const DUMMY_PASSWORD_HASH = `solive-dummy-salt:${scryptSync('not-a-real-password', 'solive-dummy-salt', 64).toString('hex')}`;
 
 @Injectable()
 export class AuthService {
@@ -23,9 +24,10 @@ export class AuthService {
       .select('+passwordHash')
       .exec();
 
-    const valid = user
-      ? await this.verifyPassword(password, user.passwordHash)
-      : false;
+    const valid = await this.verifyPassword(
+      password,
+      user?.passwordHash ?? DUMMY_PASSWORD_HASH,
+    );
 
     if (!user || !valid) {
       throw new UnauthorizedException('Invalid email or password');
