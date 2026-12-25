@@ -9,6 +9,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { Model } from 'mongoose';
 import { User, UserDocument } from '../../schemas/User/user.js';
+import { UserRole } from '../../schemas/User/userRole.js';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator.js';
 
 interface JwtPayload {
@@ -33,7 +34,7 @@ export class JwtAuthGuard implements CanActivate {
 
     const request = context.switchToHttp().getRequest<{
       headers: { authorization?: string };
-      user?: Omit<User, 'passwordHash'>;
+      user?: { _id: string; name: string; email: string; role: UserRole };
     }>();
 
     const authorization = request.headers.authorization;
@@ -93,11 +94,11 @@ export class JwtAuthGuard implements CanActivate {
     if (!user) throw new UnauthorizedException('User no longer exists');
 
     request.user = {
-      _id: user._id,
+      _id: user._id.toString(),
       name: user.name,
       email: user.email,
       role: user.role,
-    } as Omit<User, 'passwordHash'>;
+    };
 
     return true;
   }
