@@ -1,6 +1,6 @@
-export  enum ConstructionsiteStatus {
-  TOPLAN = 'toplan', 
-  INPROGRESS = 'INPROGRESS',  
-  SUSPENEDED  = 'suspended', 
-  FINISHED  = 'finished', 
+export enum ConstructionsiteStatus {
+  PLANNED = 'planned',
+  IN_PROGRESS = 'in_progress',
+  SUSPENDED = 'suspended',
+  COMPLETED = 'completed',
 }
