@@ -1,6 +1,10 @@
+import { existsSync } from 'node:fs';
+import { loadEnvFile } from 'node:process';
 import mongoose from 'mongoose';
 import { randomBytes, scrypt as scryptCallback } from 'node:crypto';
 import { promisify } from 'node:util';
+
+if (existsSync('.env')) loadEnvFile('.env');
 
 const scrypt = promisify(scryptCallback);
 const mongoUri =
