@@ -104,6 +104,10 @@ export class ChantiersService {
     }
     Object.assign(chantier, updates);
 
+    if (chantier.dateFin < chantier.dateDebut) {
+      throw new BadRequestException('dateFin must be after or equal to dateDebut');
+    }
+
     if (Object.keys(updates).length === 0 && dto.chefChantierId === undefined) {
       throw new BadRequestException('Provide at least one field to update');
     }
